@@ -73,13 +73,13 @@ npx serve .
 # abra http://localhost:8000
 ```
 
-(ES Modules exigem um servidor HTTP — abrir o `index.html` em `file://` não funciona, por restrição padrão dos navegadores.)
+(ES Modules exigem um servidor HTTP — abrir o `index.html` via `file://` não funciona, por restrição padrão dos navegadores.)
 
 ## Build / Publicação
 
 Não há etapa de build: o repositório inteiro é o produto final.
 
-- **GitHub Pages**: *Settings → Pages → Deploy from a branch → `main` / root*. Detalhes em **HANDOFF.md**.
+- **GitHub Pages**: já existe o workflow `.github/workflows/pages.yml` (deploy automático a cada push na `main`). Basta ativar Pages em *Settings → Pages → Source: GitHub Actions*. Alternativa sem Actions: *Source: Deploy from a branch → `main` / root*.
 - **Vercel/Netlify**: aponte para o repositório (framework "Other", sem comandos de build, diretório `./`).
 
 ## Estrutura
@@ -104,14 +104,14 @@ Não há etapa de build: o repositório inteiro é o produto final.
 │   ├── save.js            # persistência
 │   ├── input.js           # teclado/mouse
 │   └── utils.js           # matemática, RNG, grade espacial
-└── docs/                  # relatório de testes
+├── vendor/                # three.js r161 + BufferGeometryUtils (MIT)
+└── docs/                  # capturas de tela + relatório de testes
 ```
 
 ## Créditos e licenças
 
 - Jogo, mundo, história, personagens, código e trilha: **criação autônoma da IA Z.ai** para o desafio VERO BATTLE.
-- [Three.js](https://threejs.org) © mrdoob e contribuidores — **licença MIT**.
-- `vendor/BufferGeometryUtils.js` — exemplo oficial do Three.js (MIT).
+- [Three.js](https://threejs.org) © mrdoob e contribuidores — **licença MIT** (cópia em `vendor/LICENSE.three.txt`).
 - Sons: sintetizados em runtime pela Web Audio API — sem samples de terceiros.
 - Nenhum conteúdo da franquia GTA é utilizado; a inspiração é estritamente de gênero.
 
