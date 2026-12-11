@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BAÍA 84 — Mundo Aberto</title>
+<meta name="description" content="BAÍA 84 — jogo de mundo aberto 3D no navegador. Rádio pirata, perseguições e uma cidade neon inteira para explorar.">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TELA DE CARREGAMENTO ============ -->
+  <div id="loading" class="screen">
+    <div class="load-inner">
+      <div class="load-logo">
+        <div class="logo-title">BAÍA <span>84</span></div>
+        <div class="logo-sub">— RÁDIO LIVRE EM MUNDO ABERTO —</div>
+      </div>
+      <div class="load-bar"><div id="load-fill"></div></div>
+      <div id="load-status">Acordando a cidade…</div>
+    </div>
+  </div>
+
+  <!-- ============ MENU PRINCIPAL ============ -->
+  <div id="menu" class="screen hidden">
+    <div class="menu-bg"></div>
+    <div class="menu-inner">
+      <div class="logo-title big">BAÍA <span>84</span></div>
+      <div class="logo-sub big-sub">Verão de 1984 · Costa Dourada · Rádio VERO FM 99.1</div>
+      <div class="menu-buttons">
+        <button id="btn-new" class="mbtn primary">NOVO JOGO</button>
+        <button id="btn-continue" class="mbtn">CONTINUAR</button>
+        <button id="btn-controls" class="mbtn">CONTROLES</button>
+        <button id="btn-settings" class="mbtn">AJUSTES</button>
+        <button id="btn-credits" class="mbtn">CRÉDITOS</button>
+      </div>
+      <div class="menu-foot">v1.0 · feito com Three.js · roda 100% no seu navegador</div>
+    </div>
+  </div>
+
+  <!-- ============ PAUSA ============ -->
+  <div id="pause" class="screen hidden">
+    <div class="pause-inner">
+      <div class="logo-title">PAUSA</div>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="mbtn primary">VOLTAR AO JOGO</button>
+        <button id="btn-p-controls" class="mbtn">CONTROLES</button>
+        <button id="btn-p-settings" class="mbtn">AJUSTES</button>
+        <button id="btn-save" class="mbtn">SALVAR JOGO</button>
+        <button id="btn-quit" class="mbtn danger">SAIR PARA O MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONTROLES ============ -->
+  <div id="controls" class="screen hidden panel-screen">
+    <div class="panel">
+      <div class="panel-title">CONTROLES</div>
+      <table class="ctrl-table">
+        <tr><td colspan="2" class="ctrl-sec">A pé</td></tr>
+        <tr><td>W / S</td><td>andar / correr (com Shift)</td></tr>
+        <tr><td>A / D</td><td>girar o corpo (câmera no mouse)</td></tr>
+        <tr><td>Espaço</td><td>pular</td></tr>
+        <tr><td>Shift</td><td>correr</td></tr>
+        <tr><td>E</td><td>entrar / sair de veículo · interagir</td></tr>
+        <tr><td>F</td><td>soco (combate corpo a corpo)</td></tr>
+        <tr><td>Tab</td><td>mapa da cidade</td></tr>
+        <tr><td colspan="2" class="ctrl-sec">No veículo</td></tr>
+        <tr><td>W / S</td><td>acelerar / frear · ré</td></tr>
+        <tr><td>A / D</td><td>esterçar</td></tr>
+        <tr><td>Espaço</td><td>freio de mão (drift)</td></tr>
+        <tr><td>H</td><td>buzina</td></tr>
+        <tr><td>M</td><td>trocar de estação de rádio</td></tr>
+        <tr><td>R</td><td>desempilhar o carro</td></tr>
+        <tr><td colspan="2" class="ctrl-sec">Geral</td></tr>
+        <tr><td>Mouse</td><td>câmera (clique para travar) · roda: zoom</td></tr>
+        <tr><td>Esc / P</td><td>pausa</td></tr>
+        <tr><td>F3</td><td>monitor de desempenho</td></tr>
+      </table>
+      <button class="mbtn back-btn" data-back>VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- ============ AJUSTES ============ -->
+  <div id="settings" class="screen hidden panel-screen">
+    <div class="panel">
+      <div class="panel-title">AJUSTES</div>
+      <div class="set-row"><label>Qualidade gráfica</label>
+        <select id="set-quality">
+          <option value="low">Baixa (sombras off · +FPS)</option>
+          <option value="med" selected>Média</option>
+          <option value="high">Alta (sombras suaves)</option>
+        </select>
+      </div>
+      <div class="set-row"><label>Distância de visão</label>
+        <input type="range" id="set-drawdist" min="200" max="600" step="50" value="400">
+      </div>
+      <div class="set-row"><label>Volume geral</label>
+        <input type="range" id="set-volume" min="0" max="100" value="70">
+      </div>
+      <div class="set-row"><label>Volume da rádio</label>
+        <input type="range" id="set-music" min="0" max="100" value="60">
+      </div>
+      <div class="set-row"><label>Sensibilidade do mouse</label>
+        <input type="range" id="set-sens" min="1" max="10" value="5">
+      </div>
+      <div class="set-row"><label>Inverter eixo Y da câmera</label>
+        <input type="checkbox" id="set-inverty">
+      </div>
+      <div class="set-note">Aplicado na hora, sem reiniciar.</div>
+      <button class="mbtn back-btn" data-back>VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- ============ CRÉDITOS ============ -->
+  <div id="credits" class="screen hidden panel-screen">
+    <div class="panel">
+      <div class="panel-title">CRÉDITOS</div>
+      <div class="credits-body">
+        <p><b>BAÍA 84</b> — jogo de mundo aberto original, criado de forma autônoma para a competição VERO BATTLE.</p>
+        <p><b>Motor:</b> Three.js r161 (MIT) · WebGL</p>
+        <p><b>Cidade, veículos, personagens, texturas, animações e trilha:</b> 100% procedurais, gerados por código no carregamento. Nenhum asset de terceiros é usado no jogo.</p>
+        <p><b>Trilha sonora:</b> sintetizada em tempo real pela Web Audio API — Rádio VERO FM e Tropibox.</p>
+        <p><b>Agradecimento especial:</b> projeto VERO — Expondo a Verdade.</p>
+      </div>
+      <button class="mbtn back-btn" data-back>VOLTAR</button>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="hud-topleft">
+      <div id="hud-money">$ 0</div>
+      <div id="hud-stars"></div>
+      <div id="hud-healthbar"><div id="hud-healthfill"></div></div>
+    </div>
+    <div id="hud-topright">
+      <div id="hud-clock">07:00</div>
+      <div id="hud-place">CENTRO</div>
+    </div>
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="240" height="240"></canvas>
+      <div id="minimap-n">N</div>
+    </div>
+    <div id="hud-speed" class="hidden">
+      <div id="speed-val">0</div><div id="speed-unit">km/h</div>
+      <div id="car-name">SEDÃ</div>
+    </div>
+    <div id="hud-radio" class="hidden">📻 VERO FM</div>
+    <div id="hud-mission" class="hidden">
+      <div id="mission-title"></div>
+      <div id="mission-obj"></div>
+    </div>
+      <div id="hud-timer" class="hidden">0:00</div>
+    <div id="hud-hint" class="hidden"></div>
+    <div id="hud-toasts"></div>
+    <div id="crosshair" class="hidden"></div>
+    <div id="dmg-vignette"></div>
+  </div>
+
+  <!-- ============ MAPA GRANDE ============ -->
+  <div id="bigmap" class="screen hidden">
+    <canvas id="bigmap-canvas" width="900" height="900"></canvas>
+    <div class="bigmap-legend">
+      <span><i class="dot m-mission"></i> Missão</span>
+      <span><i class="dot m-taxi"></i> Táxi</span>
+      <span><i class="dot m-race"></i> Corrida</span>
+      <span><i class="dot m-spray"></i> Pay-n-Spray</span>
+      <span><i class="dot m-shop"></i> Loja de carros</span>
+      <span><i class="dot m-disco"></i> Vinil oculto</span>
+    </div>
+    <div class="bigmap-tip">TAB para fechar</div>
+  </div>
+
+  <!-- ============ OVERLAYS DE ESTADO ============ -->
+  <div id="state-overlay" class="screen hidden">
+    <div class="state-big" id="state-text">EM PROGRESSO</div>
+    <div class="state-sub" id="state-sub"></div>
+  </div>
+
+  <!-- ============ INTRO DA MISSÃO ============ -->
+  <div id="mission-intro" class="hidden">
+    <div class="mi-rod">VERO FM · 99.1</div>
+    <div class="mi-title" id="mi-title"></div>
+    <div class="mi-brief" id="mi-brief"></div>
+  </div>
+
+  <!-- ============ MENSAGENS DE RÁDIO (dialog) ============ -->
+  <div id="dialog" class="hidden">
+    <div class="dlg-who" id="dlg-who"></div>
+    <div class="dlg-text" id="dlg-text"></div>
+  </div>
+
+  <div id="click-catcher" class="hidden">CLIQUE PARA ASSUMIR O CONTROLE</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
